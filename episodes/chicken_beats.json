@@ -1,0 +1,22 @@
+{
+  "hook": ["DON'T GET CHICKENS", "UNTIL YOU SEE THIS"],
+  "hook_until": "Wrong.",
+  "keywords": ["chickens", "eggs", "egg", "wrong", "raccoon", "raccoons", "coop", "hands", "latches", "carabiner", "hawk", "roof", "netting", "stinks", "straw", "compost", "winter", "14", "light", "timer", "shells", "thin", "calcium", "crush", "feed", "expensive", "scraps", "flies", "larvae", "bucket", "protein", "garden", "vegetables", "leftovers"],
+  "banners": [
+    ["First night", "So you build a coop", "problem", "PROBLEM 1: RACCOONS"],
+    ["So you build a coop", "But raccoons have hands", "fix", "FIX: A COOP"],
+    ["But raccoons have hands", "carabiner", "problem", "PROBLEM 2: RACCOON HANDS"],
+    ["carabiner", "Next morning", "fix", "FIX: A CARABINER"],
+    ["Next morning", "netting", "problem", "PROBLEM 3: HAWKS"],
+    ["netting", "Now the coop stinks", "fix", "FIX: A NET ROOF"],
+    ["Now the coop stinks", "Instead of cleaning", "problem", "PROBLEM 4: THE SMELL"],
+    ["Instead of cleaning", "Then winter comes", "fix", "FIX: DEEP STRAW"],
+    ["Then winter comes", "So you add a light", "problem", "PROBLEM 5: NO EGGS"],
+    ["So you add a light", "But now the shells", "fix", "FIX: A TIMED LIGHT"],
+    ["But now the shells", "So you dry the shells", "problem", "PROBLEM 6: THIN SHELLS"],
+    ["So you dry the shells", "But feed is getting", "fix", "FIX: FEED SHELLS BACK"],
+    ["But feed is getting", "So you put your food scraps", "problem", "PROBLEM 7: FEED COST"],
+    ["So you put your food scraps", "And the compost from the coop", "fix", "FIX: SOLDIER FLIES"],
+    ["And the compost from the coop", null, "loop", "THE LOOP"]
+  ]
+}

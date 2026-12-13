@@ -1,0 +1,9 @@
+node_modules/
+stills/
+*.mp4
+.part*
+render.log
+p1.wav
+p2.wav
+music.wav
+mix.wav
