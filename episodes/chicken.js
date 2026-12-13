@@ -5,7 +5,7 @@ import {
 } from '../kit/kit.js';
 
 export async function build() {
-  const timing = await (await fetch('./timing.json')).json();
+  const timing = await (await fetch('./timing_chicken.json')).json();
   const S = (q) => { const s = timing.sentences.find(x => x.text.includes(q)); if (!s) throw new Error('no sentence: ' + q); return s.s; };
   const SE = (q) => timing.sentences.find(x => x.text.includes(q)).e;
   const Wd = (q, after = 0) => { const w = timing.words.find(x => x.s >= after - 0.01 && x.w.replace(/[^\w']/g, '').toLowerCase() === q); if (!w) throw new Error('no word: ' + q); return w.s; };

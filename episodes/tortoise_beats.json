@@ -1,0 +1,18 @@
+{
+  "hook": ["DON'T GET A TORTOISE", "UNTIL YOU SEE THIS"],
+  "hook_until": "Wrong.",
+  "keywords": ["tortoise", "tortoises", "wrong", "fence", "gone", "diggers", "tunnel", "bury", "foot", "cold", "blooded", "digest", "stone", "sun", "heat", "uv", "shell", "nights", "sick", "burrow", "straw", "underground", "warmer", "thirsty", "deep", "dangerous", "drown", "saucer", "food", "lettuce", "water", "weeds", "dandelions", "clover", "plantain", "wild", "poop", "fertilizes", "mow"],
+  "banners": [
+    ["Next morning", "So you bury the fence", "problem", "PROBLEM 1: IT DIGS OUT"],
+    ["So you bury the fence", "Now it can't escape", "fix", "FIX: BURY THE FENCE"],
+    ["Now it can't escape", "So you lay a flat dark stone", "problem", "PROBLEM 2: TOO COLD TO EAT"],
+    ["So you lay a flat dark stone", "But nights get cold", "fix", "FIX: A BASKING STONE"],
+    ["But nights get cold", "So you dig it a burrow", "problem", "PROBLEM 3: COLD NIGHTS"],
+    ["So you dig it a burrow", "Then it gets thirsty", "fix", "FIX: A STRAW BURROW"],
+    ["Then it gets thirsty", "So you sink a shallow saucer", "problem", "PROBLEM 4: DROWNING RISK"],
+    ["So you sink a shallow saucer", "Now the food", "fix", "FIX: A SUNKEN SAUCER"],
+    ["Now the food", "So you let the weeds grow", "problem", "PROBLEM 5: BAD FOOD"],
+    ["So you let the weeds grow", "And its poop?", "fix", "FIX: LET WEEDS GROW"],
+    ["And its poop?", null, "loop", "THE LOOP"]
+  ]
+}

@@ -21,9 +21,11 @@ function serve() {
 async function openPage(browser, port, ep) {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   page.on('console', m => { if (m.type() === 'error') console.error('[page]', m.text()); });
-  page.on('pageerror', e => console.error('[pageerror]', e.message));
+  let err = null;
+  page.on('pageerror', e => { console.error('[pageerror]', e.message); err = e; });
   await page.goto(`http://127.0.0.1:${port}/index.html?ep=${ep}`);
-  await page.waitForFunction('window.ready === true', null, { timeout: 120000 });
+  for (let i = 0; i < 600 && !err; i++) { if (await page.evaluate('window.ready === true')) return page; await page.waitForTimeout(200); }
+  throw err || new Error('page did not become ready');
   return page;
 }
 const frame = async (page, t) => Buffer.from((await page.evaluate(t => window.renderFrame(t), t)).split(',')[1], 'base64');

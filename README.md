@@ -18,14 +18,17 @@
 ```bash
 npm i three@0.170
 node render.js stills chicken 3 13 50        # 静止画で確認 → stills/
-./make.sh chicken script_v4.txt chicken_v4.mp4
+./make.sh chicken chicken_v4.mp4      # 鶏の回
+./make.sh tortoise tortoise_v1.mp4    # リクガメの回
 ```
 
 ## 新しい回の作り方
-1. `script_xxx.txt` を書く。ナレーションは Higgsfield の `seed_audio`、声は Holden、`speech_rate` 10。1回に渡す文章は800文字くらいまでにする（約1,500文字では失敗した）。長い台本は2つに分けて作り、つないで `narr.wav` にする
+1. `script_xxx.txt` を書き、ナレーションを `narr_xxx.wav` として置く。ナレーションは Higgsfield の `seed_audio`、声は Holden、`speech_rate` 10。1回に渡す文章は800文字くらいまでにする（約1,500文字では失敗した）。長い台本は2つに分けて作り、つないで `narr.wav` にする
 2. `episodes/xxx.js` を作る。`chicken.js` の build() をひな形にして、`kit.js` の部品を使う
 3. `episodes/xxx_beats.json` にフック、キーワード、バナーを書く
-4. `./make.sh xxx script_xxx.txt xxx.mp4`
+4. `./make.sh xxx xxx.mp4`
+
+投稿の手順、投稿時間、説明欄の文章は `POSTING.md` にまとめてある。
 
 ## 説明欄の出典（鶏の回）
 - アライグマは簡単な掛け金なら開けられる → 2段階の留め具やカラビナで防ぐ（各州の大学の公開講座による鶏小屋の害獣対策資料など）
