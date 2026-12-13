@@ -51,9 +51,27 @@ export function stage({ bg = 0x9fd8ff } = {}) {
 
 // ---------- materials ----------
 const matCache = new Map();
+// Look of the whole episode: 'plastic' (blocky game look) or 'toon' (hand-drawn cel look).
+export const STYLE = { name: 'plastic', outline: 0.035 };
+let GRAD = null;
+function toonGradient() {
+  if (!GRAD) {
+    GRAD = new THREE.DataTexture(new Uint8Array([120, 120, 120, 255, 200, 200, 200, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
+    GRAD.minFilter = GRAD.magFilter = THREE.NearestFilter; GRAD.needsUpdate = true;
+  }
+  return GRAD;
+}
+export function setStyle(name) {
+  STYLE.name = name; STYLE.outline = name === 'toon' ? 0.05 : 0.035; matCache.clear();
+}
 export function plastic(color, opts = {}) {
-  const key = color + JSON.stringify(opts);
-  if (!matCache.has(key)) matCache.set(key, new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0, ...opts }));
+  const key = STYLE.name + color + JSON.stringify(opts);
+  if (!matCache.has(key)) {
+    const { roughness, metalness, ...rest } = opts;
+    matCache.set(key, STYLE.name === 'toon'
+      ? new THREE.MeshToonMaterial({ color, gradientMap: toonGradient(), ...rest })
+      : new THREE.MeshStandardMaterial({ color, roughness: roughness ?? 0.5, metalness: metalness ?? 0, ...rest }));
+  }
   return matCache.get(key);
 }
 const OUTLINE = new THREE.MeshBasicMaterial({ color: 0x141414, side: THREE.BackSide });
@@ -66,7 +84,7 @@ function rbox(w, h, d, r) {
 
 /** A brick part. Origin at its center unless opts.anchor = 'bottom'. */
 export function part(w, h, d, color, opts = {}) {
-  const { round = Math.min(0.08, w / 4, h / 4, d / 4), outline = 0.035, mat, anchor, shadow = true } = opts;
+  const { round = Math.min(0.08, w / 4, h / 4, d / 4), outline = STYLE.outline, mat, anchor, shadow = true } = opts;
   const g = new THREE.Group();
   const m = new THREE.Mesh(rbox(w, h, d, round), mat || plastic(color));
   m.castShadow = shadow; m.receiveShadow = true;
@@ -81,9 +99,41 @@ export function part(w, h, d, color, opts = {}) {
   return g;
 }
 
+/** Any geometry with a back-face outline (for organic toon shapes). */
+export function shape(geo, color, opts = {}) {
+  const { outline = STYLE.outline, mat } = opts;
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(geo, mat || plastic(color)); m.castShadow = true; m.receiveShadow = true; g.add(m);
+  if (outline) {
+    geo.computeBoundingBox(); const b = geo.boundingBox, sz = new THREE.Vector3(); b.getSize(sz);
+    const c = new THREE.Vector3(); b.getCenter(c);
+    const o = new THREE.Mesh(geo, OUTLINE);
+    o.scale.set(1 + 2 * outline / Math.max(sz.x, 0.01), 1 + 2 * outline / Math.max(sz.y, 0.01), 1 + 2 * outline / Math.max(sz.z, 0.01));
+    o.position.set(c.x * (1 - o.scale.x), c.y * (1 - o.scale.y), c.z * (1 - o.scale.z));
+    g.add(o);
+  }
+  g.userData.mesh = m;
+  return g;
+}
+/** Full-screen paper grain over the image (attach to the camera). */
+export function paperOverlay(camera, amount = 0.10) {
+  const tex = canvasTex(512, 512, (g, w, h) => {
+    const img = g.createImageData(w, h); const r = mulberry(99);
+    for (let i = 0; i < w * h; i++) { const v = 128 + (r() - 0.5) * 255; img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v; img.data[i * 4 + 3] = 255; }
+    g.putImageData(img, 0, 0);
+  });
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 3.5);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: amount, depthTest: false, depthWrite: false }));
+  m.renderOrder = 999; m.position.z = -0.2;
+  const fit = () => { const h = 2 * 0.2 * Math.tan(camera.fov * Math.PI / 360); m.scale.set(h * camera.aspect, h, 1); };
+  fit(); m.onBeforeRender = fit;
+  camera.add(m);
+  return m;
+}
+
 /** Cylinder part (posts, bulbs, buckets). */
 export function cyl(rt, rb, h, color, opts = {}) {
-  const { seg = 16, outline = 0.03, mat, open = false } = opts;
+  const { seg = 16, outline = STYLE.outline * 0.86, mat, open = false } = opts;
   const g = new THREE.Group();
   const geo = new THREE.CylinderGeometry(rt, rb, h, seg, 1, open);
   const m = new THREE.Mesh(geo, mat || plastic(color, open ? { side: THREE.DoubleSide } : {}));
