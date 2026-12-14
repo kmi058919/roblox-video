@@ -379,17 +379,17 @@ export async function build() {
     const bk = sm(span(t, B.burrow + 0.3, B.burrow + 0.9)); burrowHole.visible = bk > 0.01; burrowHole.material.opacity = bk;
     const sk = sm(span(t, B.burrow + 0.9, B.burrow + 1.6)); straw.visible = sk > 0.01; straw.material.opacity = sk;
     warmTag.position.set(BUR.x - 1.3, -0.75, FACE + 0.7); set(warmTag, t, B.under + 0.1, B.thirsty);
-    coldNight.position.set(BUR.x - 0.6, 1.2, FACE + 0.2); set(coldNight, t, B.nights + 0.3, B.thirsty);
+    coldNight.position.set(BUR.x - 1.2, 2.6, FACE - 0.5); set(coldNight, t, B.nights + 0.3, B.thirsty);
     zzz.position.set(BUR.x + 0.6, BUR.cy + 0.05 + Math.sin(t * 2) * 0.06, FACE + 0.5); zzz.visible = t > B.burrow + 1.6 && t < B.thirsty;
     // water
     thirstyTag.position.set(WAT.x - 1.8, 1.8, WAT.z + 0.6); set(thirstyTag, t, B.thirsty + 0.3, B.deep);
     set(deepBowl, t, B.deep, B.saucer);
-    dangerTag.position.set(WAT.x - 0.2, 2.6, WAT.z); set(dangerTag, t, B.flips + 0.6, B.saucer);
+    dangerTag.position.set(WAT.x - 0.4, 1.75, WAT.z + 0.8); set(dangerTag, t, B.flips + 0.6, B.saucer);
     set(saucer, t, B.saucer + 0.3);
     // food
     set(lettuce, t, B.eats, B.weeds); if (t > B.eats + 0.6 && t < B.weeds) { const k = Math.max(0.05, 1 - span(t, B.eats + 0.6, B.weeds - 0.2) * 0.9); lettuce.scale.set(1.3 * lettuce.userData.aspect * k, 1.3 * k, 1); }
-    dollar.position.set(LET.x, 2.0, LET.z); set(dollar, t, B.eats + 0.3, wLettuce - 0.1);
-    waterTag.position.set(LET.x, 2.0, LET.z); set(waterTag, t, wLettuce, B.weeds);
+    dollar.position.set(LET.x + 0.9, 2.0, LET.z); set(dollar, t, B.eats + 0.3, wLettuce - 0.1);
+    waterTag.position.set(LET.x + 0.9, 2.0, LET.z); set(waterTag, t, wLettuce, B.weeds);
     // weeds
     weeds.forEach((w, i) => {
       let sc = popScale(t, w.t0);

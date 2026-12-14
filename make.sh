@@ -16,5 +16,5 @@ ffmpeg -v error -y -i "narr_${EP}.wav" -i "music_${EP}.wav" -filter_complex \
   -map "[a]" -ar 48000 -ac 2 "mix_${EP}.wav"
 node render.js full "$SC" 0 "$DUR" "video_${SC}.mp4" 4 30
 ffmpeg -v error -y -i "video_${SC}.mp4" -i "mix_${EP}.wav" -vf "ass=cap_${SC}.ass:fontsdir=fonts" \
-  -c:v libx264 -preset slow -crf 19 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart "$OUT"
+  -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart "$OUT"
 echo "done: $OUT"
