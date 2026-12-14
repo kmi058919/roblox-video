@@ -3,6 +3,9 @@
 // update(t) sets all state from t. No clocks, no Math.random at frame time.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 export { THREE };
 
 export const W = 1080, H = 1920;
@@ -58,16 +61,17 @@ function toonGradient() {
   const name = STYLE.name;
   if (!GRADS[name]) {
     // toon: 3 hard steps. sketch: 5 gentle steps, softly blended (hand-painted look)
-    const v = name === 'sketch' ? [150, 182, 210, 236, 255] : [120, 200, 255];
+    const v = { sketch: [150, 182, 210, 236, 255], story: [178, 214, 240, 255] }[name] || [120, 200, 255];
     const g = new THREE.DataTexture(new Uint8Array(v.flatMap(x => [x, x, x, 255])), v.length, 1, THREE.RGBAFormat);
-    g.minFilter = g.magFilter = name === 'sketch' ? THREE.LinearFilter : THREE.NearestFilter; g.needsUpdate = true;
+    g.minFilter = g.magFilter = name !== 'toon' ? THREE.LinearFilter : THREE.NearestFilter; g.needsUpdate = true;
     GRADS[name] = g;
   }
   return GRADS[name];
 }
 export { toonGradient };
 export function setStyle(name) {
-  STYLE.name = name; STYLE.outline = { toon: 0.05, sketch: 0.03 }[name] ?? 0.035; matCache.clear();
+  STYLE.name = name; STYLE.outline = { toon: 0.05, sketch: 0.03, story: 0.022 }[name] ?? 0.035; matCache.clear();
+  OUTLINE.color.set(name === 'story' ? 0x1d1d2b : 0x141414);
 }
 export function plastic(color, opts = {}) {
   const key = STYLE.name + color + JSON.stringify(opts);
@@ -81,6 +85,13 @@ export function plastic(color, opts = {}) {
 }
 const OUTLINE = new THREE.MeshBasicMaterial({ color: 0x141414, side: THREE.BackSide });
 const INKLINE = new THREE.LineBasicMaterial({ color: 0x2a1d12 });
+export const FATLINE = new LineMaterial({ color: 0x1d1d2b, linewidth: 2.6, resolution: new THREE.Vector2(1080, 1920) });
+/** Ink lines along the hard edges of a geometry (pixel-width lines). */
+export function inkEdges(geo, angle = 25, mat = FATLINE) {
+  const e = new THREE.EdgesGeometry(geo, angle);
+  const lg = new LineSegmentsGeometry().fromEdgesGeometry(e);
+  return new LineSegments2(lg, mat);
+}
 const geoCache = new Map();
 function rbox(w, h, d, r) {
   const key = [w, h, d, r].join();
@@ -90,13 +101,13 @@ function rbox(w, h, d, r) {
 
 /** A brick part. Origin at its center unless opts.anchor = 'bottom'. */
 export function part(w, h, d, color, opts = {}) {
-  const sk = STYLE.name === 'sketch';
+  const sk = STYLE.name === 'sketch' || STYLE.name === 'story';
   const { round = sk ? 0 : Math.min(0.08, w / 4, h / 4, d / 4), outline = STYLE.outline, mat, anchor, shadow = true, edges = sk } = opts;
   const g = new THREE.Group();
   const m = new THREE.Mesh(rbox(w, h, d, round), mat || plastic(color));
   m.castShadow = shadow; m.receiveShadow = true;
   g.add(m);
-  if (edges) g.add(new THREE.LineSegments(new THREE.EdgesGeometry(rbox(w, h, d, round), 25), INKLINE));
+  if (edges) g.add(STYLE.name === 'story' ? inkEdges(rbox(w, h, d, round)) : new THREE.LineSegments(new THREE.EdgesGeometry(rbox(w, h, d, round), 25), INKLINE));
   if (outline) {
     const o = new THREE.Mesh(rbox(w, h, d, round), OUTLINE);
     o.scale.set((w + 2 * outline) / w, (h + 2 * outline) / h, (d + 2 * outline) / d);
