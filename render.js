@@ -6,7 +6,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const { spawn, execFileSync } = require('child_process');
 
 const ROOT = __dirname;
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ttf': 'font/ttf' };
 function serve() {
   return new Promise(res => {
     const srv = http.createServer((q, r) => {
