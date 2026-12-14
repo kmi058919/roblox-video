@@ -264,7 +264,7 @@ export function person({ shirt = 0x6f8f4e, pants = 0x48689a, skin = 0xe2b38c, ha
     const shoe = shape(new THREE.CapsuleGeometry(0.11, 0.24, 4, 12), shoes, { outline: 0.018 }); shoe.rotation.x = Math.PI / 2; shoe.position.set(0, -1.81, 0.08); shoe.scale.set(1, 1, 0.75); lg.add(shoe);
   }
   const upper = new THREE.Group(); root.add(upper);
-  const torso = lathe([[0.001, 1.8], [0.28, 1.81], [0.275, 2.1], [0.285, 2.45], [0.33, 2.78], [0.35, 2.93], [0.26, 3.07], [0.11, 3.13], [0.001, 3.14]], 0, { mat: tm(foldTex(shirt)) }); torso.scale.z = 0.64; upper.add(torso);
+  const torso = lathe([[0.001, 1.8], [0.28, 1.81], [0.275, 2.1], [0.285, 2.45], [0.33, 2.78], [0.35, 2.9], [0.335, 2.99], [0.26, 3.07], [0.11, 3.13], [0.001, 3.14]], 0, { mat: tm(foldTex(shirt)) }); torso.scale.z = 0.64; upper.add(torso);
   const arms = [];
   for (const s of [-1, 1]) {
     const g = new THREE.Group(); g.position.set(s * 0.37, 2.95, 0); upper.add(g);
@@ -302,4 +302,26 @@ export function person({ shirt = 0x6f8f4e, pants = 0x48689a, skin = 0xe2b38c, ha
   };
   root.pose();
   return root;
+}
+
+// ---------- backyard set ----------
+/** Grass block (front cut face at z=FACE), house wall, privacy fences, trees, bushes, tufts. */
+export function yard(scene, { FACE = 9, tufts = 60 } = {}) {
+  const top = new THREE.Mesh(new THREE.BoxGeometry(80, 12, 60), [plastic(0xb97c4c), plastic(0xb97c4c), tm(grassTex()), plastic(0xb97c4c), plastic(0xb97c4c), plastic(0xb97c4c)]);
+  top.position.set(0, -6, FACE - 30); top.receiveShadow = true; scene.add(top);
+  const wall = part(40, 9, 0.4, 0, { mat: tm(sidingTex()) }); wall.position.set(-6, 4.5, -19); scene.add(wall);
+  for (const x of [-12, -4, 4]) {
+    const win = canvasTex(256, 200, (g, w, h) => { g.fillStyle = '#e8f3fa'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.moveTo(40, 170); g.lineTo(110, 30); g.lineTo(135, 30); g.lineTo(65, 170); g.fill(); g.strokeStyle = '#f7f7f2'; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, h - 14); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke(); g.strokeStyle = INK; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke(); });
+    const wp = new THREE.Mesh(new THREE.PlaneGeometry(3, 2.3), new THREE.MeshBasicMaterial({ map: win })); wp.position.set(x, 5.5, -18.78); scene.add(wp);
+  }
+  const fenceMat = tm(fenceTex(12, 3), { transparent: true, alphaTest: 0.5, side: THREE.DoubleSide });
+  fenceMat.map.wrapS = THREE.RepeatWrapping; fenceMat.map.repeat.set(40 / 6.6, 1);
+  const backFence = new THREE.Mesh(new THREE.PlaneGeometry(40, 2.9), fenceMat); backFence.position.set(0, 1.45, -12); scene.add(backFence);
+  const sfm = tm(fenceTex(12, 4), { transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }); sfm.map.wrapS = THREE.RepeatWrapping; sfm.map.repeat.set(22 / 6.6, 1);
+  const sideFence = new THREE.Mesh(new THREE.PlaneGeometry(22, 2.9), sfm); sideFence.rotation.y = -Math.PI / 2; sideFence.position.set(14, 1.45, -1); scene.add(sideFence);
+  const sideFenceL = sideFence.clone(); sideFenceL.rotation.y = Math.PI / 2; sideFenceL.position.x = -16; scene.add(sideFenceL);
+  [[-13, -15, 1, 13], [2, -16, 2, 14], [11, -14.5, 3, 12]].forEach(([x, z, s, h]) => { const t = treeSprite(s, h); t.position.set(x, 0, z); scene.add(t); });
+  [[-9, -11, 1, 1.5], [-6.6, -11.2, 2, 1.1], [7, -11, 3, 1.6], [12.5, -4, 4, 1.3], [12.6, 3, 5, 1.1], [-14.5, -3, 6, 1.4]].forEach(([x, z, s, sz]) => { const b = bush(s, sz); b.position.set(x, 0, z); scene.add(b); });
+  const rr = R(12); for (let i = 0; i < tufts; i++) { const t = tuft(i + 40, 0.3 + rr() * 0.15); t.position.set((rr() - 0.5) * 28, 0, -11 + rr() * 19.5); scene.add(t); }
+  return { top };
 }
