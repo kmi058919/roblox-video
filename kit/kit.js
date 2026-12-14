@@ -53,28 +53,34 @@ export function stage({ bg = 0x9fd8ff } = {}) {
 const matCache = new Map();
 // Look of the whole episode: 'plastic' (blocky game look) or 'toon' (hand-drawn cel look).
 export const STYLE = { name: 'plastic', outline: 0.035 };
-let GRAD = null;
+const GRADS = {};
 function toonGradient() {
-  if (!GRAD) {
-    GRAD = new THREE.DataTexture(new Uint8Array([120, 120, 120, 255, 200, 200, 200, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
-    GRAD.minFilter = GRAD.magFilter = THREE.NearestFilter; GRAD.needsUpdate = true;
+  const name = STYLE.name;
+  if (!GRADS[name]) {
+    // toon: 3 hard steps. sketch: 5 gentle steps, softly blended (hand-painted look)
+    const v = name === 'sketch' ? [150, 182, 210, 236, 255] : [120, 200, 255];
+    const g = new THREE.DataTexture(new Uint8Array(v.flatMap(x => [x, x, x, 255])), v.length, 1, THREE.RGBAFormat);
+    g.minFilter = g.magFilter = name === 'sketch' ? THREE.LinearFilter : THREE.NearestFilter; g.needsUpdate = true;
+    GRADS[name] = g;
   }
-  return GRAD;
+  return GRADS[name];
 }
+export { toonGradient };
 export function setStyle(name) {
-  STYLE.name = name; STYLE.outline = name === 'toon' ? 0.05 : 0.035; matCache.clear();
+  STYLE.name = name; STYLE.outline = { toon: 0.05, sketch: 0.03 }[name] ?? 0.035; matCache.clear();
 }
 export function plastic(color, opts = {}) {
   const key = STYLE.name + color + JSON.stringify(opts);
   if (!matCache.has(key)) {
     const { roughness, metalness, ...rest } = opts;
-    matCache.set(key, STYLE.name === 'toon'
+    matCache.set(key, STYLE.name !== 'plastic'
       ? new THREE.MeshToonMaterial({ color, gradientMap: toonGradient(), ...rest })
       : new THREE.MeshStandardMaterial({ color, roughness: roughness ?? 0.5, metalness: metalness ?? 0, ...rest }));
   }
   return matCache.get(key);
 }
 const OUTLINE = new THREE.MeshBasicMaterial({ color: 0x141414, side: THREE.BackSide });
+const INKLINE = new THREE.LineBasicMaterial({ color: 0x2a1d12 });
 const geoCache = new Map();
 function rbox(w, h, d, r) {
   const key = [w, h, d, r].join();
@@ -84,11 +90,13 @@ function rbox(w, h, d, r) {
 
 /** A brick part. Origin at its center unless opts.anchor = 'bottom'. */
 export function part(w, h, d, color, opts = {}) {
-  const { round = Math.min(0.08, w / 4, h / 4, d / 4), outline = STYLE.outline, mat, anchor, shadow = true } = opts;
+  const sk = STYLE.name === 'sketch';
+  const { round = sk ? 0 : Math.min(0.08, w / 4, h / 4, d / 4), outline = STYLE.outline, mat, anchor, shadow = true, edges = sk } = opts;
   const g = new THREE.Group();
   const m = new THREE.Mesh(rbox(w, h, d, round), mat || plastic(color));
   m.castShadow = shadow; m.receiveShadow = true;
   g.add(m);
+  if (edges) g.add(new THREE.LineSegments(new THREE.EdgesGeometry(rbox(w, h, d, round), 25), INKLINE));
   if (outline) {
     const o = new THREE.Mesh(rbox(w, h, d, round), OUTLINE);
     o.scale.set((w + 2 * outline) / w, (h + 2 * outline) / h, (d + 2 * outline) / d);
